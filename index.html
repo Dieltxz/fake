@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAT3D – Catálogo de Impresión 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F5FA; --surface:#FFFFFF; --ink:#1C1528; --muted:#635A72;
+    --brand:#6A26CD; --brand-dark:#4E189E; --pop:#C084FC; --line:#E4DDF0;
+    --radius:14px;
+    --display:'Bricolage Grotesque',system-ui,sans-serif;
+    --body:'DM Sans',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{font-family:var(--body);background:var(--bg);color:var(--ink);line-height:1.5}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+
+  header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:10;border-bottom:3px solid var(--brand)}
+  .bar{max-width:1100px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .logo{font-family:var(--display);font-weight:800;font-size:1.6rem;display:flex;align-items:center;gap:8px;letter-spacing:-0.5px}
+  .logo span{color:var(--pop)}
+  .cart-btn{background:var(--brand);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;display:flex;gap:8px;align-items:center;transition:background .2s}
+  .cart-btn:hover{background:var(--brand-dark)}
+  .cart-btn span.n{background:#fff;color:var(--ink);border-radius:999px;min-width:24px;padding:0 7px;text-align:center;font-size:.85rem}
+
+  .hero{max-width:1100px;margin:auto;padding:48px 20px 20px}
+  .badge{display:inline-block;background:#EDE4FA;color:var(--brand);font-weight:700;font-size:.8rem;padding:4px 12px;border-radius:999px;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px}
+  .hero h1{font-family:var(--display);font-weight:800;font-size:clamp(2rem,5vw,3.4rem);line-height:1.05;max-width:16ch}
+  .hero h1 span{color:var(--brand)}
+  .hero p{color:var(--muted);margin-top:12px;max-width:52ch}
+
+  .tools{max-width:1100px;margin:auto;padding:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .tools input{flex:1;min-width:200px;padding:11px 16px;border:1px solid var(--line);border-radius:999px;font:inherit;background:var(--surface)}
+  .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;transition:all .15s}
+  .chip:hover{border-color:var(--brand)}
+  .chip[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+  .grid{max-width:1100px;margin:auto;padding:0 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+  .card{background:var(--surface);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);transition:transform .2s, box-shadow .2s}
+  .card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(106,38,205,.08)}
+  .pic{height:175px;display:grid;place-items:center;overflow:hidden}
+  .pic img{width:100%;height:100%;object-fit:cover;display:block}
+  .info{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .info h3{font-family:var(--display);font-size:1.15rem}
+  .info p{color:var(--muted);font-size:.9rem;flex:1}
+  .price{font-weight:700;font-size:1.2rem;color:var(--brand)}
+  .add{margin-top:8px;background:var(--ink);color:#fff;border:0;border-radius:10px;padding:10px;font-weight:700;transition:background .2s}
+  .add:hover{background:var(--brand)}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px}
+
+  /* Carrito */
+  .overlay{position:fixed;inset:0;background:rgba(28,21,40,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+  .overlay.open{opacity:1;pointer-events:auto}
+  aside{position:fixed;top:0;right:0;height:100%;width:min(400px,100%);background:var(--surface);z-index:30;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+  aside.open{transform:none}
+  aside header{background:none;color:var(--ink);position:static;display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+  aside h2{font-family:var(--display)}
+  .close{background:none;border:0;font-size:1.6rem;color:var(--ink)}
+  #items{flex:1;overflow:auto;padding:10px 20px}
+  .row{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .row .e{width:46px;height:46px;border-radius:8px;overflow:hidden;display:grid;place-items:center}
+  .row .e img{width:100%;height:100%;object-fit:cover;display:block}
+  .row b{display:block}
+  .qty{display:flex;align-items:center;gap:8px;margin-top:4px}
+  .qty button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#fff}
+  .rm{background:none;border:0;color:#B3261E;font-size:.85rem}
+  .foot{padding:20px;border-top:1px solid var(--line);display:grid;gap:10px}
+  .total{display:flex;justify-content:space-between;font-size:1.3rem;font-weight:700}
+  .pay{background:#1FA855;color:#fff;border:0;border-radius:10px;padding:13px;font-weight:700}
+  .pay:disabled{opacity:.5;cursor:not-allowed}
+  .clear{background:none;border:0;color:var(--muted);text-decoration:underline}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <!-- Si quieres usar el logo en imagen, descomenta la línea de abajo y guárdalo como img/logo-cat3d.pg -->
+     <div class="logo"><img src="cat3d.jpg" alt="CAT3D" style="height:40px;border-radius:6px"></div> 
+
+    <button class="cart-btn" id="openCart" aria-label="Abrir carrito">🛒 Pedido <span class="n" id="count">0</span></button>
+  </div>
+</header>
+
+<section class="hero">
+  <span class="badge">✨ Impresión 3D Personalizada</span>
+  <h1>Ideas que <span>cobran forma</span></h1>
+  <p>Explora nuestras piezas impresas en 3D en filamento PLA o cotiza regalos, recuerdos y refacciones a medida.</p>
+</section>
+
+<div class="tools">
+  <input type="search" id="search" placeholder="Buscar figura, portavasos, refacción…" aria-label="Buscar producto">
+  <div id="filters"></div>
+</div>
+
+<main class="grid" id="catalog"></main>
+
+<div class="overlay" id="overlay"></div>
+<aside id="cart" aria-label="Carrito de compras">
+  <header><h2>Tu pedido CAT3D</h2><button class="close" id="closeCart" aria-label="Cerrar carrito">×</button></header>
+  <div id="items"></div>
+  <div class="foot">
+    <div class="total"><span>Total estimado</span><span id="total">$0.00</span></div>
+    <button class="pay" id="pay">Enviar pedido por WhatsApp</button>
+    <button class="clear" id="clear">Vaciar carrito</button>
+  </div>
+</aside>
+
+<script>
+/* ====== CONFIGURA AQUÍ ====== */
+const WHATSAPP = "524881234567"; // Cambia por tu número real con código de país 52
+const MONEDA = "MXN";
+const PRODUCTOS = [
+ { id:1,  nombre:"Diseño Enfermera",     cat:"Personajes",  precio:20,  img:"img/enfermera.jpg",   color:"#EDE4FA", desc:"Detalle temático de enfermería ideal para agradecer o regalar." },
+  { id:2,  nombre:"Estrella 3D",          cat:"Decoración",  precio:30,  img:"img/estrella.jpg",    color:"#F3E8FF", desc:"Estrella antiestres, perfecta para tener las manos ocupadas." },
+  { id:3,  nombre:"Gato Portacelular",    cat:"Personajes",  precio:90,  img:"img/gatoc.jpg",       color:"#E2D4F8", desc:"Soporte con forma de gatito para tener tu celular a la vista y firme." },
+  { id:4,  nombre:"Kitty",                cat:"Personajes",  precio:20,  img:"img/kitty.jpg",       color:"#FAE8FF", desc:"Figura tierna inspirada en Kitty, ideal para fans y colección." },
+  { id:5,  nombre:"Kuromi",               cat:"Personajes",  precio:20,  img:"img/kuromi.jpg",      color:"#EDE4FA", desc:"Figura con estilo rebelde y tierno de Kuromi en impresión 3D." },
+  { id:6,  nombre:"Letras 3D",            cat:"Decoración",  precio:20,  img:"img/letras.jpg",      color:"#E6E0F5", desc:"Letras con volumen ideales para armar nombres, mesas de dulces o eventos." },
+  { id:7,  nombre:"Lotso Cortagalletas",  cat:"Personajes",  precio:25,  img:"img/lotso.jpg",       color:"#F5D0FE", desc:"Cortador de galletas con la carita de Lotso para hornear con estilo." },
+  { id:8,  nombre:"Manzana",              cat:"Decoración",  precio:50,  img:"img/manzana.jpg",     color:"#F3E8FF", desc:"Adorno de manzana en PLA, ideal para escritorio, repisa o regalo." },
+  { id:9,  nombre:"Pooh",                 cat:"Personajes",  precio:30,  img:"img/pooh.jpg",        color:"#FEF3C7", desc:"Tierna figura de Pooh impresa en 3D con un acabado amigable." },
+  { id:10, nombre:"Portavasos Modelo 1",  cat:"Hogar",       precio:30,  img:"img/portavasos1.jpg", color:"#E2D4F8", desc:"Portavasos práctico para proteger tus mesas y escritorios de manchas." },
+  { id:11, nombre:"Portavasos Modelo 2",  cat:"Hogar",       precio:30,  img:"img/portavasos2.jpg", color:"#EDE4FA", desc:"Segundo diseño de portavasos para combinar en casa o en la oficina." },
+  { id:12, nombre:"Pucca",                cat:"Personajes",  precio:20,  img:"img/pucca.jpg",       color:"#FCE7F3", desc:"Figura encantadora de Pucca impresa en 3D para coleccionistas." },
+  { id:13, nombre:"Refacción 3D",         cat:"Refacciones", precio:50,  img:"img/refaccion.jpg",   color:"#E5E7EB", desc:"Pieza de repuesto a medida fabricada en impresión 3D para dar segunda vida." },
+  { id:14, nombre:"Chimuelo",             cat:"Personajes",  precio:30,  img:"img/chimuelo.jpg",    color:"#FCE7F3", desc:"Figura de Chimuelo en impresión 3D, perfecta para fans de dragones." },
+  { id:15, nombre:"Dumbo Portalapices",   cat:"Hogar",       precio:100, img:"img/dumbo.jpg",       color:"#FCE7F3", desc:"Portalápices con diseño de Dumbo para mantener tu espacio ordenado." },
+];
+/* ============================ */
+
+
+const $ = s => document.querySelector(s);
+const money = n => n.toLocaleString("es-MX",{style:"currency",currency:MONEDA});
+let carrito = {};
+try { carrito = JSON.parse(localStorage.getItem("carrito_cat3d")) || {}; } catch(e){}
+let categoria = "Todos";
+
+function guardar(){ try{ localStorage.setItem("carrito_cat3d", JSON.stringify(carrito)); }catch(e){} }
+
+function pintarFiltros(){
+  const cats = ["Todos", ...new Set(PRODUCTOS.map(p => p.cat))];
+  $("#filters").innerHTML = cats.map(c =>
+    `<button class="chip" aria-pressed="${c===categoria}" data-cat="${c}">${c}</button>`).join(" ");
+}
+
+function pintarCatalogo(){
+  const q = $("#search").value.trim().toLowerCase();
+  const lista = PRODUCTOS.filter(p =>
+    (categoria==="Todos" || p.cat===categoria) &&
+    (p.nombre+p.desc).toLowerCase().includes(q));
+  $("#catalog").innerHTML = lista.length ? lista.map(p => `
+    <article class="card">
+      <div class="pic" style="background:${p.color}">
+        <img src="${p.img}" alt="${p.nombre}" loading="lazy">
+      </div>
+      <div class="info">
+        <h3>${p.nombre}</h3>
+        <p>${p.desc}</p>
+        <div class="price">${money(p.precio)}</div>
+        <button class="add" data-add="${p.id}">Agregar al pedido</button>
+      </div>
+    </article>`).join("") : `<p class="empty">No encontramos piezas con esa búsqueda. ¡Mándanos tu idea por WhatsApp!</p>`;
+}
+
+function pintarCarrito(){
+  const ids = Object.keys(carrito);
+  let total = 0, cuenta = 0;
+  $("#items").innerHTML = ids.length ? ids.map(id => {
+    const p = PRODUCTOS.find(x => x.id == id), c = carrito[id];
+    total += p.precio * c; cuenta += c;
+    return `<div class="row">
+      <div class="e" style="background:${p.color}"><img src="${p.img}" alt="${p.nombre}"></div>
+      <div><b>${p.nombre}</b>${money(p.precio)}
+        <div class="qty">
+          <button data-menos="${id}" aria-label="Quitar una unidad">−</button>
+          <span>${c}</span>
+          <button data-mas="${id}" aria-label="Agregar una unidad">+</button>
+        </div></div>
+      <div style="text-align:right"><b>${money(p.precio*c)}</b>
+        <button class="rm" data-quitar="${id}">Eliminar</button></div>
+    </div>`;
+  }).join("") : `<p class="empty">Tu carrito está vacío. Elige tus impresiones 3D del catálogo.</p>`;
+  $("#total").textContent = money(total);
+  $("#count").textContent = cuenta;
+  $("#pay").disabled = !ids.length;
+  guardar();
+}
+
+function abrir(v){ $("#cart").classList.toggle("open",v); $("#overlay").classList.toggle("open",v); }
+
+document.addEventListener("click", e => {
+  const t = e.target;
+  if (t.dataset.add)    { carrito[t.dataset.add] = (carrito[t.dataset.add]||0)+1; pintarCarrito(); }
+  if (t.dataset.mas)    { carrito[t.dataset.mas]++; pintarCarrito(); }
+  if (t.dataset.menos)  { if(--carrito[t.dataset.menos] <= 0) delete carrito[t.dataset.menos]; pintarCarrito(); }
+  if (t.dataset.quitar) { delete carrito[t.dataset.quitar]; pintarCarrito(); }
+  if (t.dataset.cat)    { categoria = t.dataset.cat; pintarFiltros(); pintarCatalogo(); }
+});
+$("#search").addEventListener("input", pintarCatalogo);
+$("#openCart").onclick = () => abrir(true);
+$("#closeCart").onclick = $("#overlay").onclick = () => abrir(false);
+$("#clear").onclick = () => { carrito = {}; pintarCarrito(); };
+$("#pay").onclick = () => {
+  let msg = "Hola CAT3D 🐾, me gustaría hacer este pedido:\n\n";
+  let total = 0;
+  for (const id in carrito){
+    const p = PRODUCTOS.find(x => x.id == id);
+    msg += `• ${carrito[id]} x ${p.nombre} – ${money(p.precio*carrito[id])}\n`;
+    total += p.precio*carrito[id];
+  }
+  msg += `\n*Total estimado:* ${money(total)}`;
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`,"_blank");
+};
+document.addEventListener("keydown", e => { if(e.key==="Escape") abrir(false); });
+
+pintarFiltros(); pintarCatalogo(); pintarCarrito();
+</script>
+</body>
+</html>
